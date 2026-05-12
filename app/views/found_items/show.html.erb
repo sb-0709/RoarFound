@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= @found_item.item_type.capitalize %> Found - RoarFound</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+        color: #333;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+
+      h1 {
+        text-align: center;
+        color: #2E5BBA;
+        font-size: 2rem;
+        margin-bottom: 30px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0e0e0;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: bold;
+        margin-bottom: 20px;
+      }
+
+      .status-active   { background: #e8f5e8; color: #2e7d32; }
+      .status-returned { background: #fff7d1; color: #8c6d00; }
+      .status-closed   { background: #ffebee; color: #c62828; }
+
+      .detail {
+        margin-bottom: 20px;
+      }
+
+      .detail strong {
+        color: #2E5BBA;
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .photos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .photo-container {
+        position: relative;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f8f9fa;
+      }
+
+      .photo-container img {
+        max-width: 200px;
+        max-height: 200px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.2s ease;
+      }
+
+      .photo-container img:hover {
+        transform: scale(1.05);
+      }
+
+      .actions {
+        text-align: center;
+        margin-top: 30px;
+      }
+
+      .btn {
+        display: inline-block;
+        background: #2E5BBA;
+        color: white;
+        padding: 10px 22px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0 8px;
+      }
+
+      .btn:hover {
+        background: #1E4A9A;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 91, 186, 0.3);
+      }
+
+      .btn-secondary {
+        background: #ff6b6b;
+      }
+
+      .btn-secondary:hover {
+        background: #e85a5a;
+      }
+
+      .back-link {
+        text-align: center;
+        margin-top: 25px;
+      }
+
+      .back-link a {
+        color: #2E5BBA;
+        text-decoration: none;
+        font-weight: bold;
+      }
+
+      .back-link a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>📦 <%= @found_item.item_type.capitalize %> Found</h1>
+
+      <div class="card">
+        <p class="status status-<%= @found_item.status %>">
+          <%= @found_item.status.capitalize %>
+        </p>
+
+        <div class="detail">
+          <strong>Item Type:</strong>
+          <p><%= @found_item.item_type.capitalize %></p>
+        </div>
+
+        <div class="detail">
+          <strong>Description:</strong>
+          <p><%= @found_item.description %></p>
+        </div>
+
+        <div class="detail">
+          <strong>Location Found:</strong>
+          <p><%= @found_item.location %></p>
+        </div>
+
+        <div class="detail">
+          <strong>Date Found:</strong>
+          <p><%= @found_item.found_date.strftime("%B %d, %Y") %></p>
+        </div>
+
+        <div class="detail">
+          <strong>Posted by:</strong>
+          <p><%= @found_item.user.email %></p>
+        </div>
+
+        <% if @found_item.photos.attached? %>
+          <div class="detail">
+            <strong>Photos:</strong>
+            <div class="photos">
+              <% @found_item.photos.each_with_index do |photo, index| %>
+                <div class="photo-container">
+                  <%= image_tag photo, 
+                      alt: "Found item photo #{index + 1}",
+                      loading: "lazy" %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <% if logged_in? && current_user == @found_item.user %>
+          <div class="actions">
+            <% if @found_item.status == 'active' %>
+              <%= button_to "Mark as Returned",
+                  mark_returned_found_item_path(@found_item),
+                  method: :patch,
+                  class: "btn",
+                  data: { turbo: false, turbo_confirm: "Confirm item has been returned?" } %>
+
+              <%= button_to "Close Listing",
+                  close_found_item_path(@found_item),
+                  method: :patch,
+                  class: "btn btn-secondary",
+                  data: { turbo: false, turbo_confirm: "Are you sure you want to close this listing?" } %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="back-link">
+        <%= link_to "← Back to Dashboard", dashboard_path %>
+      </div>
+    </div>
+  </body>
+</html>

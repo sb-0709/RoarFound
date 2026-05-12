@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Potential Matches - RoarFound</title>
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f5f5;
+        margin: 0;
+        padding: 0;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+
+      h1 {
+        text-align: center;
+        color: #2E5BBA;
+        margin-bottom: 20px;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 1.1rem;
+      }
+
+      .lost-item-info {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+
+      .lost-item-info h3 {
+        color: #2E5BBA;
+        margin-top: 0;
+      }
+
+      .top-nav {
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .top-nav a {
+        color: #2E5BBA;
+        font-weight: bold;
+        text-decoration: none;
+        padding: 8px 16px;
+        border: 2px solid #2E5BBA;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+      }
+
+      .top-nav a:hover {
+        background: #2E5BBA;
+        color: white;
+      }
+
+      .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+
+      .no-results h2 {
+        color: #666;
+        margin-bottom: 10px;
+      }
+
+      .no-results p {
+        color: #999;
+        font-size: 1.1rem;
+      }
+
+      .feed-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        overflow: hidden;
+        transition: transform 0.2s ease;
+        position: relative;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+      }
+
+      .match-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 0.9rem;
+        z-index: 10;
+      }
+
+      .match-high {
+        background: #4CAF50;
+        color: white;
+      }
+
+      .match-medium {
+        background: #FFC107;
+        color: #333;
+      }
+
+      .match-low {
+        background: #9E9E9E;
+        color: white;
+      }
+
+      .card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+      }
+
+      .card-content {
+        padding: 15px;
+      }
+
+      .item-type {
+        color: #2E5BBA;
+        font-weight: bold;
+        font-size: 1.1rem;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        margin-top: 5px;
+      }
+
+      .status-active { background: #e8f5e8; color: #2e7d32; }
+      .status-returned { background: #fff7d1; color: #8c6d00; }
+      .status-closed { background: #ffebee; color: #c62828; }
+
+      .posted-by {
+        font-size: 0.9rem;
+        color: #666;
+        margin-top: 10px;
+      }
+
+      .btn-view {
+        display: inline-block;
+        margin-top: 10px;
+        background: #2E5BBA;
+        color: white;
+        padding: 8px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: background 0.3s;
+      }
+
+      .btn-view:hover {
+        background: #1E4A9A;
+      }
+
+      .claimed-badge {
+        display: inline-block;
+        margin: 10px;
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 6px 12px;
+        border-radius: 12px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+
+      <div class="top-nav">
+        <%= link_to "← Back to Lost Item", @lost_item %>
+      </div>
+
+      <h1>🔍 Potential Matches for Your Lost Item</h1>
+
+      <div class="lost-item-info">
+        <h3><%= @lost_item.item_type.capitalize %> - <%= @lost_item.description.truncate(60) %></h3>
+        <p><strong>Location:</strong> <%= @lost_item.location %> | <strong>Date:</strong> <%= @lost_item.lost_date.strftime("%B %d, %Y") %></p>
+      </div>
+
+      <% if @suggestions.empty? %>
+        <div class="no-results">
+          <h2>No Potential Matches Found</h2>
+          <p>We couldn't find any items that match your lost item with at least 30% similarity.</p>
+          <p>Try checking the found items feed manually or wait for new items to be posted.</p>
+          <div style="margin-top: 20px;">
+            <%= link_to "Browse All Found Items", feed_found_items_path, class: "btn-view" %>
+          </div>
+        </div>
+      <% else %>
+        <p class="subtitle">Found <%= @suggestions.count %> potential match<%= @suggestions.count == 1 ? '' : 'es' %> (showing top matches with 30%+ similarity)</p>
+
+        <div class="feed-grid">
+          <% @suggestions.each do |suggestion| %>
+            <% item = suggestion[:found_item] %>
+            <% score = suggestion[:score] %>
+            <% score_percentage = (score * 100).round %>
+            
+            <% match_class = if score >= 0.8
+                               'match-high'
+                             elsif score >= 0.6
+                               'match-medium'
+                             else
+                               'match-low'
+                             end %>
+
+            <div class="card feed-card">
+              <span class="match-badge <%= match_class %>"><%= score_percentage %>% Match</span>
+              
+              <%= link_to found_item_path(item), style: "text-decoration: none; color: inherit;" do %>
+                <% if item.photos.attached? %>
+                  <%= image_tag item.photos.first, alt: "Found item image" %>
+                <% else %>
+                  <img src="https://via.placeholder.com/400x200?text=No+Image" alt="No image available">
+                <% end %>
+                <div class="card-content">
+                  <div class="item-type"><%= item.item_type.capitalize %></div>
+                  <p><%= item.description.truncate(100) %></p>
+                  <p><strong>Location:</strong> <%= item.location %></p>
+                  <p><strong>Date Found:</strong> <%= item.found_date.strftime("%B %d, %Y") %></p>
+                  <span class="status status-<%= item.status %>"><%= item.status.capitalize %></span>
+                  <p class="posted-by">Posted by: <%= item.user.email %></p>
+                </div>
+              <% end %>
+
+              <% if logged_in? && item.user != current_user && item.status == 'active' %>
+                <% existing_match = Match.find_by(claimer: current_user, found_item: item) %>
+
+                <% if existing_match.present? %>
+                  <span class="claimed-badge">✅ Already Claimed</span>
+                <% else %>
+                  <%= link_to "Claim Item",
+                    new_found_item_claim_path(item),
+                    class: "btn-view",
+                    data: {
+                      turbo: false,
+                      turbo_confirm: "Do you want to claim this item and answer verification questions?"
+                    } %>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </body>
+</html>
+

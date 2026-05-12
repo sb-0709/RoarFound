@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Claim Item - RoarFound</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+        color: #333;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+
+      h1 {
+        text-align: center;
+        color: #2E5BBA;
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+
+      p.subtitle {
+        text-align: center;
+        font-size: 1.1rem;
+        color: #666;
+        margin-bottom: 30px;
+      }
+
+      form {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0e0e0;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #2E5BBA;
+      }
+
+      input[type="radio"] {
+        margin-right: 8px;
+      }
+
+      input, textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 1rem;
+        transition: border 0.2s ease;
+      }
+
+      input:focus, textarea:focus {
+        border-color: #2E5BBA;
+        box-shadow: 0 0 0 2px rgba(46, 91, 186, 0.1);
+        outline: none;
+      }
+
+      .question-block {
+        background: #f9f9f9;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border-left: 5px solid #2E5BBA;
+      }
+
+      .question-block p {
+        font-size: 1.1rem;
+        color: #222;
+        margin-bottom: 10px;
+      }
+
+      .btn {
+        display: inline-block;
+        background: #2E5BBA;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn:hover {
+        background: #1E4A9A;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 91, 186, 0.3);
+      }
+
+      .back-link {
+        text-align: center;
+        margin-top: 25px;
+      }
+
+      .back-link a {
+        color: #2E5BBA;
+        text-decoration: none;
+        font-weight: bold;
+      }
+
+      .back-link a:hover {
+        text-decoration: underline;
+      }
+
+      .disabled-btn {
+        background: #ccc;
+        color: #666;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🧩 Claim "<%= @found_item.item_type %>"</h1>
+      <p class="subtitle">
+        Please answer all verification questions and describe your lost item.  
+        The description will not affect your score but helps resolve ties.
+      </p>
+
+      <%= form_with(model: [@found_item, @claim], local: true, html: { id: "claim-form" }, data: { turbo: false }) do |f| %>
+        <%= f.hidden_field :found_item_id, value: @found_item.id %>
+
+        <% if @claim.claim_answers.any? %>
+          <h3 style="color:#2E5BBA; margin-bottom:15px;">Verification Questions</h3>
+
+          <% @claim.claim_answers.each_with_index do |ca_obj, index| %>
+            <% q = ca_obj.verification_question %>
+            <div class="question-block">
+              <p><strong>Q<%= index + 1 %>:</strong> <%= q.question %></p>
+
+              <%= f.fields_for :claim_answers, ca_obj do |ca| %>
+                <%= ca.hidden_field :verification_question_id, value: q.id %>
+                <% ['A','B','C','D'].each do |opt| %>
+                  <% option_text = q.send("option_#{opt.downcase}") %>              
+                  <% next if option_text.blank? %>
+                  <div>
+                    <%= ca.radio_button :selected_option, opt, class: "answer-radio", id: "q#{index}_#{opt}" %>
+                    <%= ca.label :selected_option, "#{opt}. #{option_text}", for: "q#{index}_#{opt}" %>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+
+        <div>
+          <%= f.label :description, "Describe your lost item (required)" %>
+          <%= f.text_area :description,
+                rows: 4,
+                minlength: 10,
+                maxlength: 500,
+                placeholder: "e.g., Black wallet with Columbia ID inside",
+                required: true %>
+        </div>
+
+        <div style="text-align:center;">
+          <%= f.submit "Submit Claim", class: "btn disabled-btn", id: "submit-btn", disabled: true %>
+        </div>
+      <% end %>
+
+      <div class="back-link">
+        <%= link_to "← Back to Feed", feed_found_items_path %>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('turbo:load', initClaimForm);
+      document.addEventListener('DOMContentLoaded', initClaimForm);
+
+      function initClaimForm() {
+        const form = document.getElementById('claim-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const description = document.querySelector('textarea[name="claim[description]"]');
+        if (!form || !submitBtn) return;
+
+        function checkAllAnswered() {
+          const radios = form.querySelectorAll('.answer-radio');
+          const descFilled = description && description.value.trim().length > 0;
+
+          // ✅ No questions → rely on description only
+          if (radios.length === 0) {
+            submitBtn.disabled = !descFilled;
+            submitBtn.classList.toggle('disabled-btn', submitBtn.disabled);
+            return;
+          }
+
+          // Extract all unique radio group names (one per question)
+          const radioNames = [...new Set(Array.from(radios).map(r => r.name))];
+
+          // Ensure one selected per group
+          const allAnswered = radioNames.every(name =>
+            Array.from(form.querySelectorAll(`input[name="${CSS.escape(name)}"]`)).some(r => r.checked)
+          );
+
+          // Enable only if all answered + description filled
+          const canSubmit = allAnswered && descFilled;
+          submitBtn.disabled = !canSubmit;
+          submitBtn.classList.toggle('disabled-btn', !canSubmit);
+        }
+
+        // React to changes
+        form.addEventListener('change', checkAllAnswered);
+        form.addEventListener('input', checkAllAnswered);
+
+        // Initial
+        checkAllAnswered();
+      }
+    </script>
+  </body>
+</html>

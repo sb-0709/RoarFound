@@ -1,0 +1,49 @@
+<%# expects local: match %>
+<div class="match-card" id="match-<%= match.id %>">
+  <h3>
+    <%= link_to (match.found_item&.item_type || match.lost_item&.item_type || "Item").to_s.capitalize, match_path(match) %>
+  </h3>
+
+  <% if match.found_item %>
+    <p><strong>Found:</strong> <%= match.found_item&.item_type %></p>
+  <% end %>
+
+  <% if match.lost_item %>
+    <p><strong>Lost:</strong> <%= truncate(match.lost_item.description.to_s, length: 140) %></p>
+  <% end %>
+
+  <p><strong>Match Score:</strong> <%= ((match.similarity_score.to_f) * 100).round %>%</p>
+
+  <p>
+    <strong>Status:</strong>
+    <span class="item-status status-<%= (match.found_item&.user == current_user && match.status.to_s.parameterize == "pending") ? "matched" : match.status.to_s.parameterize %>">
+      <%= (match.found_item&.user == current_user &&match.status.to_s.humanize == "Pending") ? "Matched" : match.status.to_s.humanize %>
+    </span>
+  </p>
+
+  <%# Claim button: visible to users who are NOT the founder and when no claimer exists %>
+  <% if match.found_item&.user != current_user && match.claimer.nil? %>
+    <div style="margin-top:10px;">
+      <%= button_to "Claim this item", claim_match_path(match), method: :post, class: "btn-approve", form: { data: { turbo: false } } %>
+    </div>
+  <% end %>
+
+  <%# Approve/Reject: visible only to founder when a claimer exists %>
+  <% if match.found_item&.user == current_user && match.claimer.present? %>
+    <% if %w[pending claimed].include?(match.status.to_s) %>
+      <div class="match-actions" style="margin-top:10px; display:flex; gap:10px; align-items:center;">
+        <%= button_to "Approve", approve_match_path(match), method: :patch, class: "btn-approve", form: { data: { turbo: false }, style: "display:inline-block; margin:0;" } %>
+        <%= button_to "Reject", reject_match_path(match), method: :patch, class: "btn-reject", form: { data: { turbo: false }, style: "display:inline-block; margin:0;" } %>
+      </div>
+    <% else %>
+      <p style="margin-top:8px;">Status: <strong><%= match.status.to_s.humanize %></strong></p>
+    <% end %>
+  <% end %>
+
+  <% if match.claimer == current_user %>
+    <p class="muted" style="margin-top:8px;">You submitted this claim.</p>
+  <% elsif match.found_item&.user == current_user %>
+    <p class="muted" style="margin-top:8px;">You received this request.</p>
+  <% end %>
+</div>
+<%# ...existing code... %>

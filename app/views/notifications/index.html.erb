@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Notifications - RoarFound</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+        color: #333;
+      }
+      .header {
+        background: linear-gradient(135deg, #9BB5FF 0%, #6B9BD2 100%);
+        color: white;
+        padding: 20px 0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .page-title {
+        font-size: 1.8rem;
+        font-weight: bold;
+      }
+      .nav-links {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+      .nav-links a {
+        color: white;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        transition: background 0.3s ease;
+      }
+      .nav-links a:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+      .main-content {
+        padding: 40px 0;
+      }
+      .notification-item {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-left: 4px solid #2E5BBA;
+        transition: all 0.3s ease;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .notification-item:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transform: translateY(-2px);
+      }
+      .notification-item.unread {
+        background: #f0f5ff;
+        border-left-color: #2E5BBA;
+        font-weight: 500;
+      }
+      .notification-item.read {
+        background: #fafafa;
+        border-left-color: #ccc;
+        opacity: 0.8;
+      }
+      .notification-content {
+        flex: 1;
+      }
+      .notification-message {
+        font-size: 1rem;
+        color: #333;
+        margin-bottom: 8px;
+      }
+      .notification-meta {
+        font-size: 0.85rem;
+        color: #666;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+      .notification-action {
+        font-size: 0.75rem;
+        color: #2E5BBA;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+      .notification-time {
+        color: #999;
+      }
+      .mark-read-btn {
+        background: #2E5BBA;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+      }
+      .mark-read-btn:hover {
+        background: #1E4A9A;
+        transform: translateY(-1px);
+      }
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+      .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+      }
+      .empty-state-text {
+        font-size: 1.2rem;
+        color: #666;
+        margin-bottom: 10px;
+      }
+      .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #2E5BBA;
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        margin-top: 20px;
+      }
+      .btn:hover {
+        background: #1E4A9A;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 91, 186, 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="container">
+        <div class="header-content">
+          <div class="page-title">🔔 Notifications</div>
+          <div class="nav-links">
+            <%= link_to "Dashboard", dashboard_path %>
+            <%= link_to "Matches", matches_path %>
+            <%= link_to "My Profile", user_path(current_user) %>
+            <%= form_with url: logout_path, method: :delete, local: true, data: { turbo: false }, style: "display: inline;" do |form| %>
+              <%= form.submit "Logout", style: "background: rgba(255, 255, 255, 0.2); border: none; color: white; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: inherit; font-family: inherit;" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="main-content">
+        <% if @notifications.any? %>
+          <% @notifications.each do |notification| %>
+            <div class="notification-item <%= notification.read? ? 'read' : 'unread' %>">
+              <div class="notification-content">
+                <div class="notification-message">
+                  <%= notification.message %>
+                </div>
+                <div class="notification-meta">
+                  <span class="notification-action"><%= notification.action.humanize %></span>
+                  <span class="notification-time">
+                    <%= time_ago_in_words(notification.created_at) %> ago
+                  </span>
+                </div>
+              </div>
+              <% unless notification.read? %>
+                <%= form_with url: mark_read_notification_path(notification), method: :patch, local: true, data: { turbo: false }, style: "display: inline;" do |form| %>
+                  <%= form.submit "Mark Read", class: "mark-read-btn" %>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="empty-state">
+            <div class="empty-state-icon">🔔</div>
+            <div class="empty-state-text">No notifications yet</div>
+            <p style="color: #999; margin-top: 10px;">You'll receive notifications when someone claims your found items or when matches are found for your lost items.</p>
+            <%= link_to "Go to Dashboard", dashboard_path, class: "btn" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </body>
+</html>
+

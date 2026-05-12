@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Dashboard - RoarFound</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+        color: #333;
+      }
+      .header {
+        background: linear-gradient(135deg, #9BB5FF 0%, #6B9BD2 100%);
+        color: white;
+        padding: 20px 0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .welcome {
+        font-size: 1.5rem;
+        font-weight: bold;
+      }
+      .nav-links {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+      .nav-links a {
+        color: white;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        transition: background 0.3s ease;
+      }
+      .nav-links a:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+      .nav-link-button {
+        color: white;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        transition: background 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: inherit;
+        font-family: inherit;
+      }
+      .nav-link-button:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+      .main-content {
+        padding: 40px 0;
+      }
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 40px;
+      }
+      .card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        border: 1px solid #e0e0e0;
+      }
+      .card h3 {
+        margin-top: 0;
+        color: #2E5BBA;
+        font-size: 1.3rem;
+        margin-bottom: 20px;
+      }
+      h3 a:hover {
+        text-decoration: underline;
+        color: #1E4A9A;
+      }
+      .item-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .item-list li {
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .item-list li:last-child {
+        border-bottom: none;
+      }
+      .item-type {
+        font-weight: bold;
+        color: #2E5BBA;
+      }
+      .found-item-link, .lost-item-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+        background: white;
+        transition: all 0.25s ease;
+        border: 1px solid #f0f0f0;
+      }
+      .found-item-link:hover, .lost-item-link:hover {
+        background: #f0f5ff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(46, 91, 186, 0.15);
+        border-color: #c5d8ff;
+      }
+      .item-meta {
+        font-size: 0.9rem;
+        color: #666;
+      }
+      .item-status {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: bold;
+      }
+      .status-active { background: #e8f5e8; color: #2e7d32; }
+      .status-found { background: #fff3e0; color: #f57c00; }
+      .status-closed { background: #ffebee; color: #c62828; }
+      .status-returned { background: #fff7d1;; color: #8c6d00; }
+      .status-pending { background: #fff4e5; color: #a66d00; }
+      .status-matched { background: #d0f0fd; color: #0277bd; }
+      .status-approved { background: #e8f5e8; color: #2e7d32; }
+      .status-rejected { background: #ffebee; color: #c62828; }
+      .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #2E5BBA;
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: #1E4A9A;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 91, 186, 0.4);
+      }
+      .btn-secondary {
+        background: #ff6b6b;
+      }
+      .btn-secondary:hover {
+        background: #ff5252;
+      }
+      .quick-actions {
+        text-align: center;
+        margin-top: 30px;
+      }
+      .quick-actions .btn {
+        margin: 0 10px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+      .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      }
+      .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2E5BBA;
+        margin-bottom: 5px;
+      }
+      .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+      }
+      .reputation {
+        background: linear-gradient(135deg, #2E5BBA 0%, #1E4A9A 100%);
+        color: white;
+        text-align: center;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+      }
+      .reputation-score {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+      .reputation-badge {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+      .view-all-link {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 0.9rem;
+        color: #2E5BBA;
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.2s ease, text-decoration 0.2s ease;
+      }
+      .view-all-link:hover {
+        color: #1E4A9A;
+        text-decoration: underline;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="container">
+        <div class="header-content">
+          <div class="welcome">
+            Welcome back, <%= @user.display_name %>! 👋
+          </div>
+          <div class="nav-links">
+            <%= link_to "Post Lost Item", new_lost_item_path %>
+            <%= link_to "Post Found Item", new_found_item_path %>
+            <%= link_to "Lost Items Feed", feed_lost_items_path %>
+            <%= link_to "Found Items Feed", feed_found_items_path %>
+            <% unread_count = current_user.notifications.unread.count %>
+            <%= link_to notifications_path, style: "position: relative;" do %>
+              🔔 Notifications
+              <% if unread_count > 0 %>
+                <span style="position: absolute; top: -5px; right: -5px; background: #ff4444; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold;"><%= unread_count %></span>
+              <% end %>
+            <% end %>
+            <%= link_to "My Profile", user_path(@user) %>
+            <%= form_with url: logout_path, method: :delete, local: true, data: { turbo: false }, style: "display: inline;" do |form| %>
+              <%= form.submit "Logout", class: "nav-link-button" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="main-content">
+        <div class="reputation">
+          <div class="reputation-score"><%= @user.reputation_score %></div>
+          <div class="reputation-badge">
+            <% if @user.good_samaritan? %>
+              🏆 Good Samaritan
+            <% else %>
+              🌟 Community Member
+            <% end %>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-number"><%= @user.lost_items.where(status: 'active').count %></div>
+            <div class="stat-label">Lost Items</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number"><%= @user.found_items.count %></div>
+            <div class="stat-label">Found Items</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number"><%= @claimer_pending_count %></div>
+            <div class="stat-label">Your Pending Claims</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number"><%= @founder_pending_count %></div>
+            <div class="stat-label">Incoming Requests</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number"><%= @user.lost_items.where(status: 'found').count %></div>
+            <div class="stat-label">Items Recovered</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3>📱 Recent Lost Items</h3>
+            <%= link_to "View All →", lost_items_path, class: "view-all-link", data: { turbo: false }%>
+            <% if @lost_items.any? %>
+              <ul class="item-list">
+                <% @lost_items.each do |item| %>
+                  <li class="lost-item-row">
+                    <%= link_to lost_item_path(item), class: "lost-item-link" do %>
+                      <div>
+                        <div class="item-type"><%= item.item_type.capitalize %></div>
+                        <div class="item-meta">
+                          Lost <%= time_ago_in_words(item.lost_date) %> ago
+                        </div>
+                      </div>
+                      <span class="item-status status-<%= item.status %>">
+                        <%= item.status.capitalize %>
+                      </span>
+                    <% end %>
+                  </li>
+                <% end %>
+              </ul>
+            <% else %>
+              <p style="color: #666; text-align: center; padding: 20px;">
+                No lost items yet. <%= link_to "Post your first lost item", new_lost_item_path %>!
+              </p>
+            <% end %>
+          </div>
+
+          <div class="card">
+            <h3>🔍 Recent Active Found Items</h3>
+            <%= link_to "View All →", found_items_path, class: "view-all-link", data: { turbo: false }%>
+            <% if @found_items.any? %>
+              <ul class="item-list">
+              <% @found_items.each do |item| %>
+                <li class="found-item-row">
+                  <%= link_to found_item_path(item), class: "found-item-link" do %>
+                    <div>
+                      <div class="item-type"><%= item.item_type.capitalize %></div>
+                      <div class="item-meta">
+                        Found <%= time_ago_in_words(item.found_date) %> ago
+                      </div>
+                    </div>
+                    <span class="item-status status-<%= item.status %>">
+                      <%= item.status.capitalize %>
+                    </span>
+                  <% end %>
+                </li>
+              <% end %>              
+              
+              </ul>
+            <% else %>
+              <p style="color: #666; text-align: center; padding: 20px;">
+                No active found items yet. <%= link_to "Post a found item here", new_found_item_path %>!
+              </p>
+            <% end %>
+          </div>
+
+          <div class="card">
+  <h3>🎯 Pending Matches</h3>
+<%= link_to "View All →", matches_path, class: "view-all-link", data: { turbo: false } %>
+  <% if @pending_matches.any? %>
+    <ul class="item-list">
+      <% @pending_matches.each do |match| %>
+        <li>
+          <%= link_to match_path(match), class: "found-item-link", data: { turbo: false } do %>
+            <div>
+              <div class="item-type">
+                <%= match.lost_item&.item_type&.capitalize || match.found_item&.item_type&.capitalize || "Item" %>
+              </div>
+              <div class="item-meta">
+                <% if match.lost_item.present? %>
+                  Lost: <%= match.lost_item.description.truncate(50) %><br>
+                <% end %>
+                <% if match.found_item.present? %>
+                  Found: <%= match.found_item.item_type %><br>
+                <% end %>
+                <span style="color: #666;">
+                  Match Score: <%= (match.similarity_score * 100).round %>%
+                </span>
+              </div>
+            </div>
+            <% if match.found_item.present? && match.found_item.user_id == current_user.id %>
+              <span class="item-status status-matched">Matched</span>
+            <% elsif match.claimer_id == current_user.id %>
+              <span class="item-status status-pending">Pending</span>
+            <% else %>
+              <span class="item-status status-<%= match.status %>"><%= match.status.capitalize %></span>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p style="color: #666; text-align: center; padding: 20px;">
+      No pending matches yet. Keep posting items to find matches!
+    </p>
+  <% end %>
+</div>
+
+          <div class="card">
+            <h3>🔔 Recent Notifications</h3>
+            <% if @recent_notifications.any? %>
+              <ul class="item-list">
+                <% @recent_notifications.each do |notification| %>
+                  <li>
+                    <div style="padding: 12px 0;">
+                      <div style="font-weight: 500; color: #333; margin-bottom: 4px;">
+                        <%= notification.message %>
+                      </div>
+                      <div style="font-size: 0.85rem; color: #666;">
+                        <%= time_ago_in_words(notification.created_at) %> ago
+                      </div>
+                    </div>
+                  </li>
+                <% end %>
+              </ul>
+              <%= link_to "View All Notifications →", notifications_path, class: "view-all-link", data: { turbo: false } %>
+            <% else %>
+              <p style="color: #666; text-align: center; padding: 20px;">
+                No new notifications
+              </p>
+            <% end %>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </body>
+</html>

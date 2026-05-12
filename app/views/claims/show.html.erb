@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Claim Result - RoarFound</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+        color: #333;
+      }
+
+      .container {
+        max-width: 700px;
+        margin: 60px auto;
+        padding: 0 20px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 15px;
+        padding: 40px 30px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0e0e0;
+      }
+
+      .icon {
+        font-size: 90px;
+        margin-bottom: 20px;
+      }
+
+      .success-icon { color: #28a745; }   /* ✅ green */
+      .failure-icon { color: #dc3545; }   /* ❌ red */
+      .info-icon    { color: #2E5BBA; }   /* ℹ️ blue */
+
+      h1 {
+        color: #2E5BBA;
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+      }
+
+      p {
+        font-size: 1.05rem;
+        color: #555;
+        margin-bottom: 25px;
+      }
+
+      .btn {
+        display: inline-block;
+        background: #2E5BBA;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: bold;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin: 5px;
+      }
+
+      .btn:hover {
+        background: #1E4A9A;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 91, 186, 0.3);
+      }
+
+      .btn-secondary {
+        background: #f0f0f0;
+        color: #2E5BBA;
+        box-shadow: none;
+      }
+
+      .btn-secondary:hover {
+        text-decoration: underline;
+        transform: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="card">
+        <% existing_match = Match.find_by(claimer: current_user, found_item: @found_item) %>
+
+        <% if existing_match.present? && !@just_submitted %>
+          <div class="icon success-icon">✅</div>
+          <h1>Item Already Claimed</h1>
+          <p>You’ve already successfully claimed this item. The founder has your information.</p>
+
+        <% elsif @status == "passed" %>
+          <div class="icon success-icon">✅</div>
+          <h1>Verification Passed</h1>
+          <p>Your claim has been successfully submitted and sent to the founder for approval.</p>
+
+        <% elsif @status == "failed" %>
+          <div class="icon failure-icon">❌</div>
+          <h1>Verification Failed</h1>
+          <p>You must answer at least <strong>50%</strong> of the verification questions correctly to submit a valid claim.</p>
+          <%= link_to "Try Again", new_found_item_claim_path(@found_item), class: "btn" %>
+
+        <% else %>
+          <div class="icon info-icon">ℹ️</div>
+          <h1>Claim Submitted</h1>
+          <p>Your claim has been recorded and is being processed.</p>
+        <% end %>
+
+        <div style="margin-top: 20px;">
+          <%= link_to "← Back to Feed", feed_found_items_path, class: "btn btn-secondary" %>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

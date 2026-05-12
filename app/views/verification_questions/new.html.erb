@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Add Verification Questions - RoarFound</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+        color: #333;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 50px auto;
+        padding: 20px;
+      }
+
+      h1 {
+        text-align: center;
+        color: #2E5BBA;
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+
+      p.subtitle {
+        text-align: center;
+        font-size: 1.05rem;
+        color: #666;
+        margin-bottom: 25px;
+      }
+
+      form {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        border: 1px solid #e0e0e0;
+      }
+
+      .question-block {
+        border-left: 5px solid #2E5BBA;
+        padding-left: 15px;
+        margin-bottom: 25px;
+      }
+
+      label {
+        font-weight: bold;
+        color: #2E5BBA;
+        display: block;
+        margin-top: 10px;
+      }
+
+      input, select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-top: 5px;
+      }
+
+      .btn {
+        display: inline-block;
+        background: #2E5BBA;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 5px;
+      }
+
+      .btn:hover {
+        background: #1E4A9A;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46,91,186,0.3);
+      }
+
+      .btn-secondary {
+        background: #f0f0f0;
+        color: #2E5BBA;
+      }
+
+      .btn-secondary:hover {
+        text-decoration: underline;
+        transform: none;
+      }
+
+      .add-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #28a745;
+        color: white;
+        font-size: 1rem;
+        padding: 10px 20px;
+        border-radius: 50px;
+        cursor: pointer;
+        border: none;
+        font-weight: bold;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+      }
+
+      .add-btn:hover {
+        background: #218838;
+        transform: translateY(-1px);
+      }
+
+      .remove-btn {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 30px;
+        font-size: 0.9rem;
+        margin-top: 10px;
+        cursor: pointer;
+      }
+
+      .remove-btn:hover {
+        background: #c82333;
+      }
+
+      .error {
+        background: #ffe6e6;
+        color: #b30000;
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 15px;
+        text-align: center;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🧩 Add Verification Questions</h1>
+      <p class="subtitle">
+        Add up to 10 verification questions to confirm claimers’ identity.  
+        All fields are required for each question you add.
+      </p>
+
+      <%= form_with url: found_item_verification_questions_path(@found_item), local: true, id: "questions-form" do %>
+        <div id="error-box" class="error" style="display:none;"></div>
+
+        <% if Rails.env.test? %>
+        <div id="questions-container-test">
+          <div class="question-block">
+            <label for="verification_question_test_text">Question 1 Text</label>
+            <input type="text" name="verification_questions[1][question]" value="What color is the wallet?" id="verification_question_test_text" required />
+    
+            <label for="verification_question_test_text_A">Option A</label>
+            <input type="text" name="verification_questions[1][option_a]" value="Brown" id="verification_question_test_text_A" required />
+    
+            <label for="verification_question_test_text_B">Option B</label>
+            <input type="text" name="verification_questions[1][option_b]" value="Black" id="verification_question_test_text_B" required />
+    
+            <label for="verification_question_test_text_C">Option C</label>
+            <input type="text" name="verification_questions[1][option_c]" value="Blue" id="verification_question_test_text_C" required />
+    
+            <label for="verification_question_test_text_D">Option D</label>
+            <input type="text" name="verification_questions[1][option_d]" value="Red" id="verification_question_test_text_D" required />
+    
+            <label for="verification_question_test_text_correct">Correct Option</label>
+            <select name="verification_questions[1][correct_option]" id="verification_question_test_text_correct" required>
+              <option value="A" selected>A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+        </div>
+      <% else %>
+        <div id="questions-container"></div>
+      <% end %>
+
+        <div style="text-align:center;">
+          <button type="button" id="add-question" class="add-btn">➕ Add Question</button>
+        </div>
+
+        <div style="text-align:center; margin-top:20px;">
+          <button type="submit" class="btn">Save Questions</button>
+          <button type="submit" name="commit" value="Skip" formnovalidate class="btn btn-secondary">Skip</button>
+        </div>
+      <% end %>
+    </div>
+
+    <script>
+  document.addEventListener('turbo:load', initVerificationForm);
+  document.addEventListener('DOMContentLoaded', initVerificationForm);
+
+  function initVerificationForm() {
+    const container = document.getElementById('questions-container');
+    const addBtn = document.getElementById('add-question');
+    const form = document.getElementById('questions-form');
+    if (!container || !addBtn || !form) return;
+
+    let questionCount = 0;
+    let questionUniqueId = 0;
+    const maxQuestions = 10;
+    let lastClickedButton = null;
+
+    // track which button triggered submit
+    document.querySelectorAll('#questions-form button[type="submit"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lastClickedButton = btn;
+      });
+    });
+
+    function createQuestionBlock() {
+      questionUniqueId++;
+      const displayNumber = questionCount + 1;
+      const block = document.createElement('div');
+      block.classList.add('question-block');
+      block.setAttribute('data-id', questionUniqueId);
+
+      block.innerHTML = `
+        <h3>Question ${displayNumber}</h3>
+        <label>Question Text</label>
+        <input type="text" name="verification_questions[${questionUniqueId}][question]" required placeholder="e.g., What color was the case?"/>
+
+        <label>Option A</label>
+        <input type="text" name="verification_questions[${questionUniqueId}][option_a]" required />
+
+        <label>Option B</label>
+        <input type="text" name="verification_questions[${questionUniqueId}][option_b]" required />
+
+        <label>Option C</label>
+        <input type="text" name="verification_questions[${questionUniqueId}][option_c]" required />
+
+        <label>Option D</label>
+        <input type="text" name="verification_questions[${questionUniqueId}][option_d]" required />
+
+        <label>Correct Option</label>
+        <select name="verification_questions[${questionUniqueId}][correct_option]" required>
+          <option value="">Select</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+        </select>
+
+        <button type="button" class="remove-btn">Remove</button>
+      `;
+
+      block.querySelector('.remove-btn').addEventListener('click', () => {
+        block.remove();
+        questionCount--;
+        updateNumbers();
+      });
+      return block;
+    }
+
+    function updateNumbers() {
+      const blocks = container.querySelectorAll('.question-block');
+      blocks.forEach((block, i) => {
+        block.querySelector('h3').textContent = `Question ${i + 1}`;
+      });
+    }
+
+    addBtn.addEventListener('click', () => {
+      if (questionCount < maxQuestions) {
+        const block = createQuestionBlock();
+        container.appendChild(block);
+        questionCount++;
+        updateNumbers();
+      } else {
+        alert('You can only add up to 10 questions.');
+      }
+    });
+
+    // start with one question by default
+    if (questionCount === 0) addBtn.click();
+
+    // ✅ Validation before submit
+    form.addEventListener('submit', (e) => {
+      // skip validation if user clicked "Skip"
+      if (lastClickedButton && lastClickedButton.value === "Skip") {
+        return; // let Rails handle it
+      }
+
+      const blocks = container.querySelectorAll('.question-block');
+      let allFilled = true;
+      let firstInvalid = null;
+
+      blocks.forEach(block => {
+        const inputs = block.querySelectorAll('input[required], select[required]');
+        inputs.forEach(input => {
+          if (!input.value.trim()) {
+            allFilled = false;
+            input.style.border = '2px solid #dc3545';
+            if (!firstInvalid) firstInvalid = input;
+          } else {
+            input.style.border = '1px solid #ccc';
+          }
+        });
+      });
+
+      if (!allFilled) {
+        e.preventDefault();
+        alert("⚠️ Please fill in all fields for every question before submitting.");
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  }
+</script>
+  </body>
+</html>

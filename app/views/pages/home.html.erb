@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>RoarFound - Columbia's Lost & Found Platform</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #9BB5FF 0%, #6B9BD2 100%);
+        min-height: 100vh;
+        color: white;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .header {
+        text-align: center;
+        padding: 60px 0;
+      }
+      .header h1 {
+        font-size: 3.5rem;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      }
+      .header p {
+        font-size: 1.3rem;
+        margin-bottom: 40px;
+        opacity: 0.9;
+      }
+      .cta-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .btn {
+        padding: 15px 30px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: #2E5BBA;
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #1E4A9A;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 91, 186, 0.4);
+      }
+      .btn-secondary {
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+      }
+      .btn-secondary:hover {
+        background: white;
+        color: #2E5BBA;
+        transform: translateY(-2px);
+      }
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-top: 80px;
+      }
+      .feature-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .feature-card h3 {
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+        color: #FFD700;
+      }
+      .feature-card p {
+        line-height: 1.6;
+        opacity: 0.9;
+      }
+      .stats {
+        text-align: center;
+        margin-top: 60px;
+        padding: 40px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+      }
+      .stats h2 {
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+        color: #FFD700;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 30px;
+        margin-top: 30px;
+      }
+      .stat-item {
+        text-align: center;
+      }
+      .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2E5BBA;
+      }
+      .stat-label {
+        font-size: 1rem;
+        opacity: 0.8;
+        margin-top: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🔍 RoarFound</h1>
+        <p>Lost something? We'll find it. Columbia's trusted lost & found platform.</p>
+        
+        <div class="cta-buttons">
+          <% if logged_in? %>
+            <%= link_to "Go to Dashboard", dashboard_path, class: "btn btn-primary" %>
+            <%= link_to "Post Lost Item", new_lost_item_path, class: "btn btn-secondary" %>
+            <%= link_to "Post Found Item", new_found_item_path, class: "btn btn-secondary" %>
+          <% else %>
+            <%= link_to "Sign Up", signup_path, class: "btn btn-primary" %>
+            <%= link_to "Log In", login_path, class: "btn btn-secondary" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
